@@ -44,6 +44,10 @@ FEATURE_COLUMNS: Final[list[str]] = [
     "h2h_away_win_rate",
     "home_avg_rating",
     "away_avg_rating",
+    # Dynamic Elo ratings (pre-match, safe as features)
+    "home_elo_pre",
+    "away_elo_pre",
+    "elo_diff",
 ]
 
 CONTEXT_COLUMNS: Final[list[str]] = [
@@ -251,6 +255,29 @@ def compute_rating_features(session: Session, matches: pd.DataFrame) -> pd.DataF
     return pivot.rename(columns={"home": "home_avg_rating", "away": "away_avg_rating"})
 
 
+def compute_elo_features(session: Session) -> pd.DataFrame:
+    """Load pre-match Elo ratings for every match from the `team_elo` table.
+
+    Returns one row per match with `home_elo_pre`, `away_elo_pre` and the `elo_diff`
+    convenience column (home minus away). Matches without Elo rows (because the ETL
+    hasn't run yet) come back missing those columns and are dropped downstream.
+    """
+    sql = text(
+        """
+        SELECT match_api_id,
+               MAX(CASE WHEN side = 'home' THEN pre_rating END) AS home_elo_pre,
+               MAX(CASE WHEN side = 'away' THEN pre_rating END) AS away_elo_pre
+        FROM team_elo
+        GROUP BY match_api_id
+        """
+    )
+    df = pd.read_sql(sql, session.connection())
+    if df.empty:
+        return df.assign(elo_diff=np.nan)
+    df["elo_diff"] = df["home_elo_pre"] - df["away_elo_pre"]
+    return df
+
+
 def build_training_table(session: Session) -> pd.DataFrame:
     """Return matches with every model feature and label attached, dropping rows with NaNs.
 
@@ -262,11 +289,13 @@ def build_training_table(session: Session) -> pd.DataFrame:
     form = compute_form_features(matches)
     h2h = compute_h2h_features(matches)
     ratings = compute_rating_features(session, matches)
+    elo = compute_elo_features(session)
 
     table = (
         matches.merge(form, on="match_api_id", how="left")
         .merge(h2h, on="match_api_id", how="left")
         .merge(ratings, on="match_api_id", how="left")
+        .merge(elo, on="match_api_id", how="left")
     )
 
     columns = CONTEXT_COLUMNS + FEATURE_COLUMNS + ["outcome"]

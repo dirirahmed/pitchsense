@@ -164,3 +164,51 @@ class MatchGoal(Base):
     team_api_id: Mapped[int] = mapped_column(ForeignKey("teams.team_api_id"), nullable=False)
 
     __table_args__ = (UniqueConstraint("match_api_id", "minute", "team_api_id"),)
+
+
+class TeamElo(Base):
+    """Per-match, per-team Elo rating snapshot.
+
+    Each match produces two rows (one per side) with the team's rating before and
+    after the match. ``pre_rating`` is safe as a model feature (no leakage); the
+    team's current rating is the ``post_rating`` on its most recent match.
+    """
+
+    __tablename__ = "team_elo"
+
+    match_api_id: Mapped[int] = mapped_column(
+        ForeignKey("matches.match_api_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    team_api_id: Mapped[int] = mapped_column(
+        ForeignKey("teams.team_api_id"),
+        primary_key=True,
+    )
+    side: Mapped[str] = mapped_column(String(4), nullable=False)  # "home" or "away"
+    pre_rating: Mapped[float] = mapped_column(Float, nullable=False)
+    post_rating: Mapped[float] = mapped_column(Float, nullable=False)
+
+
+class EvaluationRun(Base):
+    """Results of one evaluation pass (walk-forward or season-split).
+
+    Stores the per-season metrics that the evaluation lab produces so the frontend
+    can render them without re-running training.
+    """
+
+    __tablename__ = "evaluation_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    strategy: Mapped[str] = mapped_column(String(32), nullable=False)  # "walk_forward"
+    model_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    season: Mapped[str] = mapped_column(String(9), nullable=False)
+    n_train: Mapped[int] = mapped_column(Integer, nullable=False)
+    n_test: Mapped[int] = mapped_column(Integer, nullable=False)
+    accuracy: Mapped[float] = mapped_column(Float, nullable=False)
+    log_loss: Mapped[float] = mapped_column(Float, nullable=False)
+    brier: Mapped[float] = mapped_column(Float, nullable=False)
+    precision_macro: Mapped[float] = mapped_column(Float, nullable=False)
+    recall_macro: Mapped[float] = mapped_column(Float, nullable=False)
+    f1_macro: Mapped[float] = mapped_column(Float, nullable=False)
+
+    __table_args__ = (UniqueConstraint("strategy", "model_name", "season"),)

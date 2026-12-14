@@ -36,6 +36,7 @@ from pitchsense.ml.baselines import always_home_probabilities, bet365_implied_pr
 from pitchsense.ml.evaluation import Metrics, evaluate
 from pitchsense.ml.features import FEATURE_COLUMNS, build_training_table
 from pitchsense.ml.models import make_gradient_boosting, make_logistic_regression
+from pitchsense.ml.walkforward import summarise, walk_forward
 
 logger = logging.getLogger(__name__)
 
@@ -178,6 +179,33 @@ def save_artifacts(result: TrainingResult, output_dir: Path) -> None:
     )
 
 
+def run_walk_forward(table: pd.DataFrame, output_dir: Path) -> pd.DataFrame:
+    """Run walk-forward validation and write per-season metrics to disk."""
+    factories = {
+        "logistic_regression": make_logistic_regression,
+        "gradient_boosting": make_gradient_boosting,
+    }
+    results = walk_forward(table, factories)
+    frame = summarise(results)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(output_dir / "walkforward.csv", index=False)
+    return frame
+
+
+def print_walk_forward(frame: pd.DataFrame) -> None:
+    if frame.empty:
+        return
+    print("\nWalk-forward validation (per-season holdout):")
+    print(f"{'model':<24} {'season':<10} {'accuracy':>10} {'log_loss':>10} {'brier':>10} {'n':>8}")
+    print("-" * 80)
+    for _, row in frame.iterrows():
+        print(
+            f"{row['model_name']:<24} {row['season']:<10} "
+            f"{row['accuracy']:>10.4f} {row['log_loss']:>10.4f} "
+            f"{row['brier']:>10.4f} {int(row['n_test']):>8}"
+        )
+
+
 def print_metrics(metrics: dict[str, Metrics]) -> None:
     print(f"{'model':<24} {'accuracy':>10} {'log_loss':>10} {'n':>8}")
     print("-" * 56)
@@ -198,6 +226,11 @@ def main(argv: list[str] | None = None) -> int:
         default=TEST_SEASON,
         help='Season to hold out as the test set (default: "2015/2016")',
     )
+    parser.add_argument(
+        "--walk-forward",
+        action="store_true",
+        help="Also run walk-forward validation across every season after training",
+    )
     parser.add_argument("-v", "--verbose", action="store_true", help="Log progress")
     args = parser.parse_args(argv)
 
@@ -217,6 +250,11 @@ def main(argv: list[str] | None = None) -> int:
     result = train(table, test_season=args.test_season)
     save_artifacts(result, args.out)
     print_metrics(result.metrics)
+
+    if args.walk_forward:
+        wf_frame = run_walk_forward(table, args.out)
+        print_walk_forward(wf_frame)
+
     print(f"\nArtifacts written to {args.out.resolve()}")
     return 0
 
