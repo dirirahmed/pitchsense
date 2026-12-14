@@ -75,11 +75,15 @@ function MatchContent({ match, prediction }: LoadedData) {
           {match.match_date} · Season {match.season} · Stage {match.stage}
         </p>
         <div className="match-header__teams">
-          <span className="match-header__team">{match.home.long_name}</span>
+          <Link to={`/team/${match.home.team_api_id}`} className="match-header__team">
+            {match.home.long_name}
+          </Link>
           <span className="match-header__score">
             {match.home_goals} – {match.away_goals}
           </span>
-          <span className="match-header__team">{match.away.long_name}</span>
+          <Link to={`/team/${match.away.team_api_id}`} className="match-header__team">
+            {match.away.long_name}
+          </Link>
         </div>
       </header>
 

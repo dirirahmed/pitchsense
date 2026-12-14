@@ -301,3 +301,179 @@ h1, h2, h3 {
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
 }
+
+/* --- Navigation --- */
+
+.app-shell {
+  min-height: 100vh;
+}
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1rem 1.5rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.navbar__brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+.navbar__brand:hover {
+  text-decoration: none;
+}
+.navbar__links {
+  display: flex;
+  gap: 1.5rem;
+}
+.navbar__link {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.navbar__link.active {
+  color: var(--color-accent);
+}
+.navbar__link:hover {
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+/* --- Season simulator --- */
+
+.season-page,
+.lab-page,
+.team-page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 4rem;
+}
+.season-controls {
+  display: flex;
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+  flex-wrap: wrap;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+.field select {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+  color: var(--color-text);
+}
+.season-meta {
+  color: var(--color-muted);
+  margin: 0 0 0.75rem;
+}
+.season-table-wrap {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.season-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.season-table th,
+.season-table td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+.season-table th {
+  background: var(--color-background);
+  color: var(--color-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+.season-table__team {
+  font-weight: 600;
+}
+.season-table__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.prob-bar {
+  position: relative;
+  height: 20px;
+  width: 100px;
+  background: var(--color-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.prob-bar__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+}
+.prob-bar__label {
+  position: absolute;
+  top: 0;
+  right: 0.4rem;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Evaluation lab --- */
+
+.chart-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+/* --- Team analytics --- */
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.stat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow);
+}
+.stat__label {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.stat__value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.2rem;
+}
+.stat--positive .stat__value {
+  color: var(--color-home);
+}
+.stat--negative .stat__value {
+  color: var(--color-away);
+}
